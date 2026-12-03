@@ -218,15 +218,13 @@ export function CsvImportModal({ open, onOpenChange, onSuccess }: CsvImportModal
   const CSV_TEMPLATE_HEADER =
     "barcodes,barcodeSource,name,category,unitName,conversionFactor,priceWholesale,pricingCurrency,initialBatchNumber,initialQuantity,costPricePerBaseUnit,expiryDate";
   const CSV_TEMPLATE_EXAMPLE_ROWS = [
-    // Net-new product + its first batch: all of unitName/conversionFactor/
-    // initialBatchNumber/initialQuantity/costPrice are present. Two barcodes on
-    // ONE unit — the multi-barcode case a single `barcode` column could never
-    // express (same physical product, a different GS1 code per variant).
+    // New product + initial batch.
+    // Two barcodes belong to the same unit, separated by ";".
     "6210001234567;6210001234568,GS1,رز الشعلان,مواد غذائية,كيس 5كغ,1,150000,SYP,INV4471,20,120000,2027-06-30",
-    // Price-update-only row (existing barcode): no batch is created, so
-    // initialBatchNumber/initialQuantity/costPrice/barcodeSource are
-    // intentionally empty — no barcode row is written for this row.
-    "6281007001,,حليب نادك,ألبان,كرتونة,1,85000,SYP,,,,,",
+
+    // Existing product: update its wholesale price only.
+    // No initial batch, quantity, cost price, or barcode source is needed.
+    "6281007001,,حليب نادك,ألبان,كرتونة,1,85000,SYP,,,,",
   ];
 
   /**
