@@ -380,7 +380,7 @@ export function CsvImportModal({ open, onOpenChange, onSuccess }: CsvImportModal
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" dir="rtl">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-3xl sm:max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden [&>*]:min-w-0" dir="rtl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <FileUp className="w-5 h-5 text-blue-600" />
@@ -391,7 +391,7 @@ export function CsvImportModal({ open, onOpenChange, onSuccess }: CsvImportModal
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5 py-2">
+        <div className="min-w-0 space-y-5 py-2">
           {hasPartialFailure && commitResult && (
             <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 space-y-3">
               <div className="flex items-center gap-2">
@@ -520,47 +520,52 @@ export function CsvImportModal({ open, onOpenChange, onSuccess }: CsvImportModal
                     total and the system derives the per-base figure are the
                     single-batch and multi-product receipt forms, not this
                     bulk, non-interactive file path. */}
-                <div className="mt-1 mb-3 space-y-1 text-right">
-                  <p className="text-[11px] leading-5 text-amber-700 dark:text-amber-400">
-                    عمود <span className="font-semibold">&quot;رقم الدفعة&quot;</span> هو{" "}
-                    <span className="font-semibold">اللاحقة فقط</span> — اكتب INV4471، وليس
-                    2026-09-27-INV4471؛ فتاريخ اليوم يُضاف تلقائياً عند الاستيراد. تركه فارغاً
-                    يُرفض السطر.
-                  </p>
-                  <p className="text-[11px] leading-5 text-amber-700 dark:text-amber-400">
-                    عمود <span className="font-semibold">&quot;سعر التكلفة لكل وحدة أساسية&quot;</span>{" "}
-                    (costPricePerBaseUnit) مطلوب لكل سطر يُنشئ دفعة جديدة، وهو{" "}
-                    <span className="font-semibold">دائماً</span> بالليرة السورية و{" "}
-                    <span className="font-semibold">دائماً لكل وحدة أساسية واحدة</span> — لا يتأثر
-                    بعمود العملة ولا بمعامل التحويل في السطر. الاستيراد الجماعي يتم على شكل دفعات
-                    (بدون إدخال كمية وإجمالي معاً)، لذلك يُكتب هنا سعر الوحدة الأساسية مباشرة —
-                    بخلاف شاشة إضافة الدفعة وشاشة استلام البضاعة، حيثُ يُدخل الإجمالي المدفوع
-                    وتُحسب تكلفة الوحدة الأساسية تلقائياً.
-                  </p>
-                  {/* [v4.7] The TOTAL this file's rows pay — the actual
+                <details className="mt-1 mb-3 w-full text-right">
+                  <summary className="cursor-pointer text-xs font-semibold text-amber-700 dark:text-amber-400">
+                    ملاحظات مهمة حول رقم الدفعة وسعر التكلفة
+                  </summary>
+                  <div className="mt-2 space-y-1">
+                    <p className="text-[11px] leading-5 text-amber-700 dark:text-amber-400">
+                      عمود <span className="font-semibold">&quot;رقم الدفعة&quot;</span> هو{" "}
+                      <span className="font-semibold">اللاحقة فقط</span> — اكتب INV4471، وليس
+                      2026-09-27-INV4471؛ فتاريخ اليوم يُضاف تلقائياً عند الاستيراد. تركه فارغاً
+                      يُرفض السطر.
+                    </p>
+                    <p className="text-[11px] leading-5 text-amber-700 dark:text-amber-400">
+                      عمود <span className="font-semibold">&quot;سعر التكلفة لكل وحدة أساسية&quot;</span>{" "}
+                      (costPricePerBaseUnit) مطلوب لكل سطر يُنشئ دفعة جديدة، وهو{" "}
+                      <span className="font-semibold">دائماً</span> بالليرة السورية و{" "}
+                      <span className="font-semibold">دائماً لكل وحدة أساسية واحدة</span> — لا يتأثر
+                      بعمود العملة ولا بمعامل التحويل في السطر. الاستيراد الجماعي يتم على شكل دفعات
+                      (بدون إدخال كمية وإجمالي معاً)، لذلك يُكتب هنا سعر الوحدة الأساسية مباشرة —
+                      بخلاف شاشة إضافة الدفعة وشاشة استلام البضاعة، حيثُ يُدخل الإجمالي المدفوع
+                      وتُحسب تكلفة الوحدة الأساسية تلقائياً.
+                    </p>
+                    {/* [v4.7] The TOTAL this file's rows pay — the actual
                       runtime behavior, with a concrete example: the CSV
                       quantity (initialQuantity) is converted to BASE units
                       first, then multiplied by the per-base-unit cost with one
                       Decimal multiply, rounded once to 4 decimals, and stored
                       verbatim in the receipt's totalCostSYP. */}
-                  <p className="text-[11px] leading-5 text-amber-700 dark:text-amber-400">
-                    <span className="font-semibold">إجمالي ما دُفع لكل دفعة</span> (totalCostSYP)
-                    يُحسب من الملف تلقائياً: سعر الوحدة الأساسية × الكمية بالوحدات الأساسية، بضربة
-                    واحدة تُقرَّب إلى ٤ منازل عشرية. مثال: سطر فيه{" "}
-                    <span className="font-semibold">15 كرتونة</span> ومعامل تحويل{" "}
-                    <span className="font-semibold">24</span> وسعر تكلفة{" "}
-                    <span className="font-semibold">2500</span> ل.س للوحدة الأساسية ← 15 × 24 =
-                    <span className="font-semibold"> 360 وحدة أساسية</span>، والإجمالي المدفوع =
-                    2500 × 360 = <span className="font-semibold">900000 ل.س</span>.
-                  </p>
-                </div>
+                    <p className="text-[11px] leading-5 text-amber-700 dark:text-amber-400">
+                      <span className="font-semibold">إجمالي ما دُفع لكل دفعة</span> (totalCostSYP)
+                      يُحسب من الملف تلقائياً: سعر الوحدة الأساسية × الكمية بالوحدات الأساسية، بضربة
+                      واحدة تُقرَّب إلى ٤ منازل عشرية. مثال: سطر فيه{" "}
+                      <span className="font-semibold">15 كرتونة</span> ومعامل تحويل{" "}
+                      <span className="font-semibold">24</span> وسعر تكلفة{" "}
+                      <span className="font-semibold">2500</span> ل.س للوحدة الأساسية ← 15 × 24 =
+                      <span className="font-semibold"> 360 وحدة أساسية</span>، والإجمالي المدفوع =
+                      2500 × 360 = <span className="font-semibold">900000 ل.س</span>.
+                    </p>
+                  </div>
+                </details>
                 {/* [v4.7] File-level receiving date + optional supplier for the
                     ONE receipt this import file creates (purchaseDate is NOT a
                     per-row column). Defaults/bounds come from GET
                     /api/receipts/defaults — the device clock is never
                     consulted; while defaults are unavailable the picker stays
                     disabled and committing stays disabled (no fallback). */}
-                <div className="mt-1 mb-3 grid gap-3 sm:grid-cols-2 text-right">
+                <div className="mt-1 mb-3 grid w-full gap-3 sm:grid-cols-2 text-right">
                   <div className="space-y-1">
                     <label
                       htmlFor="csv-purchase-date"
@@ -642,7 +647,7 @@ export function CsvImportModal({ open, onOpenChange, onSuccess }: CsvImportModal
               )}
 
               {preview && (
-                <div className="space-y-4">
+                <div className="min-w-0 space-y-4">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                     <div className="p-3 bg-zinc-100 dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800">
                       <p className="text-xs text-zinc-500">إجمالي الأسطر</p>
@@ -672,7 +677,11 @@ export function CsvImportModal({ open, onOpenChange, onSuccess }: CsvImportModal
                     </div>
                   )}
 
-                  <Tabs defaultValue={preview.summary.rejectedRowsCount > 0 ? "rejected" : "new"} dir="rtl">
+                  <Tabs
+                    defaultValue={preview.summary.rejectedRowsCount > 0 ? "rejected" : "new"}
+                    dir="rtl"
+                    className="w-full min-w-0"
+                  >
                     <TabsList className="w-full grid grid-cols-3">
                       <TabsTrigger value="rejected" className="text-xs gap-1">
                         <XCircle className="w-3.5 h-3.5 text-red-500" />
@@ -701,9 +710,12 @@ export function CsvImportModal({ open, onOpenChange, onSuccess }: CsvImportModal
                               <p className="font-semibold text-red-700 dark:text-red-400">
                                 السطر {row.lineNumber}
                               </p>
-                              <p className="text-red-600 dark:text-red-400 mt-0.5">{row.reason}</p>
+                              <p className="text-red-600 dark:text-red-400 mt-0.5 break-words">
+                                {/* The card title already shows the line number. */}
+                                {row.reason.replace(new RegExp(`^السطر ${row.lineNumber}:\\s*`), "")}
+                              </p>
                               {row.rowContent && (
-                                <p className="text-zinc-400 mt-1 font-mono text-[10px] truncate" title={row.rowContent}>
+                                <p className="text-zinc-400 mt-1 font-mono text-[10px] line-clamp-2 break-all" title={row.rowContent}>
                                   {row.rowContent}
                                 </p>
                               )}
