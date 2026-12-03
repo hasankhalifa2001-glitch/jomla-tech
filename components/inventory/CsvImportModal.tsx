@@ -734,7 +734,9 @@ export function CsvImportModal({ open, onOpenChange, onSuccess }: CsvImportModal
                                   {barcodeLabel(row)
                                     ? ` · باركود ${barcodeLabel(row)}`
                                     : " · بدون باركود"}
-                                  {row.quantity ? ` · كمية أولية ${row.quantity}` : ""}
+                                  {(row.initialQuantity ?? row.quantity) != null
+                                    ? ` · كمية أولية ${row.initialQuantity ?? row.quantity}`
+                                    : ""}
                                   {row.expiryDate ? ` · ينتهي ${row.expiryDate}` : ""}
                                 </p>
                                 <p className="text-zinc-500 mt-0.5">
